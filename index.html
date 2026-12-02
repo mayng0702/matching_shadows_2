@@ -1,0 +1,1322 @@
+
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MATCH SHADOWS · 兒童10大主題中英文影子配對伴讀</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+HK:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Fredoka', 'Noto Sans HK', sans-serif;
+      background-color: #f8f5ef;
+      background-image: radial-gradient(#e5dccb 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+      color: #3b2a1e;
+      overflow-x: hidden;
+    }
+
+    .sheet-card {
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(80, 55, 30, 0.12);
+      overflow: hidden;
+    }
+
+    .tile-box {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+
+    .tile-box:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    .tile-box:active {
+      transform: scale(0.96);
+    }
+
+    .tile-selected {
+      border-color: #f59e0b !important;
+      border-width: 3px !important;
+      background-color: #fffbeb !important;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22);
+      transform: scale(1.03);
+    }
+
+    .tile-matched {
+      border-color: #22c55e !important;
+      background-color: #f0fdf4 !important;
+    }
+
+    .shadow-svg {
+      filter: brightness(0) saturate(100%) invert(24%) sepia(5%) saturate(300%) hue-rotate(180deg) brightness(95%) contrast(92%);
+    }
+
+    .pop-in {
+      animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.9); opacity: 0.6; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .wiggle {
+      animation: wiggle 0.35s ease-in-out;
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+  </style>
+</head>
+<body class="px-2.5 py-3 sm:px-5 sm:py-5">
+  <div class="max-w-[460px] sm:max-w-[520px] mx-auto">
+    <!-- 頂部語言切換、音效與積分列 -->
+    <header class="flex items-center justify-between gap-1.5 mb-2.5">
+      <!-- 語言模式切換 -->
+      <div class="inline-flex items-center bg-white p-1 rounded-full border border-[#e2d8c8] shadow-xs">
+        <button
+          id="btn-lang-hk"
+          type="button"
+          onclick="setLangMode('hk')"
+          class="px-2.5 py-1 rounded-full text-xs font-extrabold transition"
+        >
+          粵+Eng
+        </button>
+        <button
+          id="btn-lang-zh"
+          type="button"
+          onclick="setLangMode('zh')"
+          class="px-2.5 py-1 rounded-full text-xs font-extrabold transition"
+        >
+          國+Eng
+        </button>
+        <button
+          id="btn-lang-en"
+          type="button"
+          onclick="setLangMode('en')"
+          class="px-2.5 py-1 rounded-full text-xs font-extrabold transition"
+        >
+          English
+        </button>
+      </div>
+
+      <!-- 右側重聽、洗牌、星星積分 -->
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          onclick="repeatLastSpeech()"
+          aria-label="再聽一次"
+          class="w-9 h-9 rounded-full bg-white border border-[#e2d8c8] flex items-center justify-center shadow-xs active:scale-95 transition text-base"
+          title="再聽一次發音"
+        >
+          🔊
+        </button>
+
+        <button
+          type="button"
+          onclick="resetCurrentTheme(true)"
+          class="px-2.5 py-1.5 rounded-full bg-white hover:bg-amber-50 border border-[#e2d8c8] text-xs font-extrabold text-[#5c4028] shadow-xs active:scale-95 transition"
+        >
+          🔄 洗牌
+        </button>
+
+        <div class="px-2.5 py-1 rounded-full bg-[#fef9c3] border-2 border-[#facc15] text-[#854d0e] font-black text-xs flex items-center gap-1 shadow-xs">
+          <span>⭐</span>
+          <span id="starCount">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 8 大主題快速切換膠囊列 -->
+    <nav id="themeTabs" class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-2 no-scrollbar"></nav>
+
+    <!-- 主學習單卡片（還原 MATCH SHADOWS 橘黃標題條 + 上下 2x3 格子 + 剪刀虛線） -->
+    <main class="sheet-card border border-[#e5dec9]">
+      <!-- 橘黃頂部橫幅 -->
+      <div class="bg-[#f9aa33] px-4 py-2.5 flex items-center justify-between text-white">
+        <span id="themeBadgeLeft" class="text-xs font-black bg-black/15 px-2.5 py-0.5 rounded-full">
+          1 / 10 天氣
+        </span>
+        <h1 class="text-lg sm:text-xl font-black tracking-wider drop-shadow-xs">
+          MATCH SHADOWS
+        </h1>
+        <button
+          type="button"
+          onclick="nextTheme()"
+          class="text-xs font-black bg-white/25 hover:bg-white/35 px-2.5 py-0.5 rounded-full active:scale-95 transition"
+        >
+          下一關 ➔
+        </button>
+      </div>
+
+      <!-- 雙語翻譯提示條 -->
+      <div class="bg-[#fffbeb] border-b border-[#fde68a] px-3 py-2 flex items-center justify-between gap-2">
+        <div id="translationDisplay" class="text-xs sm:text-sm font-black text-[#78350f] truncate">
+          👆 點選上方彩色圖案，再點下方對應影子！
+        </div>
+        <span id="progressBadge" class="text-xs font-black text-[#b45309] bg-[#fef3c7] px-2.5 py-0.5 rounded-full shrink-0">
+          0 / 6
+        </span>
+      </div>
+
+      <!-- 遊戲主畫布區（含連線 SVG 疊層） -->
+      <div id="playfield" class="relative p-3 sm:p-4 bg-white">
+        <svg id="lineOverlay" class="absolute inset-0 w-full h-full pointer-events-none z-20 overflow-visible"></svg>
+
+        <!-- 上半部：2x3 彩色圖案網格 -->
+        <div id="topColorGrid" class="relative z-10 grid grid-cols-3 gap-2.5 sm:gap-3"></div>
+
+        <!-- 中間剪刀虛線分隔線（還原截圖設計） -->
+        <div class="relative z-10 my-3 sm:my-3.5 flex items-center gap-1.5">
+          <span class="text-slate-400 text-sm leading-none">✂️</span>
+          <div class="flex-1 border-t-2 border-dashed border-slate-300"></div>
+        </div>
+
+        <!-- 下半部：2x3 影子剪影網格 -->
+        <div id="bottomShadowGrid" class="relative z-10 grid grid-cols-3 gap-2.5 sm:gap-3"></div>
+      </div>
+
+      <!-- 過關慶祝橫幅 -->
+      <div id="winBanner" class="hidden mx-3 mb-3 p-3 rounded-2xl bg-[#ecfdf5] border-2 border-[#34d399] text-center pop-in">
+        <div class="text-sm sm:text-base font-black text-[#047857]">
+          🎉 太厲害了！全部影子配對完成！獲得 +6⭐
+        </div>
+        <div class="mt-2 flex items-center justify-center gap-2">
+          <button
+            type="button"
+            onclick="resetCurrentTheme(true)"
+            class="px-4 py-1.5 rounded-full bg-white border border-[#6ee7b7] text-[#047857] font-black text-xs active:scale-95 transition"
+          >
+            再玩一次
+          </button>
+          <button
+            type="button"
+            onclick="nextTheme()"
+            class="px-5 py-1.5 rounded-full bg-[#10b981] text-white font-black text-xs shadow-sm active:scale-95 transition"
+          >
+            挑戰下一個主題 ➔
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <p class="mt-2.5 text-center text-[11px] sm:text-xs font-bold text-[#7c624c]">
+      點擊任一圖案可聽中英文雙語發音，配對成功即揭曉彩色與雙語單字！
+    </p>
+  </div>
+
+  <!-- 語音提示氣泡 -->
+  <div
+    id="speechToast"
+    class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 px-4 py-2 rounded-full bg-[#3b2618]/92 text-white text-xs font-extrabold shadow-lg"
+  ></div>
+
+  <script>
+    // ==========================================
+    // 1. 10 大兒童生活主題（天氣、情緒、1-10、地方、季節、屋企、學校、身體、衫、顏色）
+    // ==========================================
+    const THEMES = [
+      {
+        id: 'weather',
+        titleHk: '天氣',
+        titleZh: '天氣',
+        icon: '☀️',
+        items: [
+          { id: 'w_sunny', en: 'sunny', hk: '晴天', zh: '晴天' },
+          { id: 'w_rainy', en: 'rainy', hk: '落雨', zh: '下雨' },
+          { id: 'w_cloudy', en: 'cloudy', hk: '多雲', zh: '多雲' },
+          { id: 'w_windy', en: 'windy', hk: '大風', zh: '刮風' },
+          { id: 'w_snowy', en: 'snowy', hk: '落雪', zh: '下雪' },
+          { id: 'w_rainbow', en: 'rainbow', hk: '彩虹', zh: '彩虹' }
+        ]
+      },
+      {
+        id: 'emotions',
+        titleHk: '情緒',
+        titleZh: '情緒',
+        icon: '😊',
+        items: [
+          { id: 'e_happy', en: 'happy', hk: '開心', zh: '開心' },
+          { id: 'e_sad', en: 'sad', hk: '傷心', zh: '難過' },
+          { id: 'e_angry', en: 'angry', hk: '嬲怒', zh: '生氣' },
+          { id: 'e_surprised', en: 'surprised', hk: '驚訝', zh: '驚訝' },
+          { id: 'e_sleepy', en: 'sleepy', hk: '眼瞓', zh: '想睡覺' },
+          { id: 'e_shy', en: 'shy', hk: '怕醜', zh: '害羞' }
+        ]
+      },
+      {
+        id: 'numbers',
+        titleHk: '1-10數字',
+        titleZh: '1-10數字',
+        icon: '🔢',
+        sampleCount: 6,
+        items: [
+          { id: 'n_1', en: 'one', hk: '一', zh: '一' },
+          { id: 'n_2', en: 'two', hk: '二', zh: '二' },
+          { id: 'n_3', en: 'three', hk: '三', zh: '三' },
+          { id: 'n_4', en: 'four', hk: '四', zh: '四' },
+          { id: 'n_5', en: 'five', hk: '五', zh: '五' },
+          { id: 'n_6', en: 'six', hk: '六', zh: '六' },
+          { id: 'n_7', en: 'seven', hk: '七', zh: '七' },
+          { id: 'n_8', en: 'eight', hk: '八', zh: '八' },
+          { id: 'n_9', en: 'nine', hk: '九', zh: '九' },
+          { id: 'n_10', en: 'ten', hk: '十', zh: '十' }
+        ]
+      },
+      {
+        id: 'places',
+        titleHk: '地方',
+        titleZh: '地方',
+        icon: '🏥',
+        items: [
+          { id: 'p_park', en: 'park', hk: '公園', zh: '公園' },
+          { id: 'p_hospital', en: 'hospital', hk: '醫院', zh: '醫院' },
+          { id: 'p_library', en: 'library', hk: '圖書館', zh: '圖書館' },
+          { id: 'p_supermarket', en: 'supermarket', hk: '超級市場', zh: '超市' },
+          { id: 'p_zoo', en: 'zoo', hk: '動物園', zh: '動物園' },
+          { id: 'p_beach', en: 'beach', hk: '沙灘', zh: '海灘' }
+        ]
+      },
+      {
+        id: 'seasons',
+        titleHk: '季節',
+        titleZh: '季節',
+        icon: '🌸',
+        items: [
+          { id: 's_spring', en: 'spring', hk: '春天', zh: '春天' },
+          { id: 's_summer', en: 'summer', hk: '夏天', zh: '夏天' },
+          { id: 's_autumn', en: 'autumn', hk: '秋天', zh: '秋天' },
+          { id: 's_winter', en: 'winter', hk: '冬天', zh: '冬天' },
+          { id: 's_sunflower', en: 'sunflower', hk: '向日葵', zh: '向日葵' },
+          { id: 's_snowman', en: 'snowman', hk: '雪人', zh: '雪人' }
+        ]
+      },
+      {
+        id: 'home',
+        titleHk: '屋企生字',
+        titleZh: '家庭生字',
+        icon: '🏠',
+        items: [
+          { id: 'h_bed', en: 'bed', hk: '睡床', zh: '床' },
+          { id: 'h_sofa', en: 'sofa', hk: '梳化', zh: '沙發' },
+          { id: 'h_lamp', en: 'lamp', hk: '檯燈', zh: '檯燈' },
+          { id: 'h_tv', en: 'television', hk: '電視機', zh: '電視' },
+          { id: 'h_cup', en: 'cup', hk: '水杯', zh: '杯子' },
+          { id: 'h_clock', en: 'clock', hk: '時鐘', zh: '時鐘' }
+        ]
+      },
+      {
+        id: 'school',
+        titleHk: '學校生字',
+        titleZh: '學校生字',
+        icon: '🎒',
+        items: [
+          { id: 'sc_bag', en: 'school bag', hk: '書包', zh: '書包' },
+          { id: 'sc_pencil', en: 'pencil', hk: '鉛筆', zh: '鉛筆' },
+          { id: 'sc_book', en: 'book', hk: '書本', zh: '書本' },
+          { id: 'sc_ruler', en: 'ruler', hk: '間尺', zh: '尺子' },
+          { id: 'sc_scissors', en: 'scissors', hk: '較剪', zh: '剪刀' },
+          { id: 'sc_bus', en: 'school bus', hk: '校巴', zh: '校車' }
+        ]
+      },
+      {
+        id: 'body',
+        titleHk: '身體',
+        titleZh: '身體部位',
+        icon: '👀',
+        items: [
+          { id: 'b_eye', en: 'eye', hk: '眼睛', zh: '眼睛' },
+          { id: 'b_ear', en: 'ear', hk: '耳仔', zh: '耳朵' },
+          { id: 'b_nose', en: 'nose', hk: '鼻哥', zh: '鼻子' },
+          { id: 'b_mouth', en: 'mouth', hk: '嘴巴', zh: '嘴巴' },
+          { id: 'b_hand', en: 'hand', hk: '手仔', zh: '小手' },
+          { id: 'b_foot', en: 'foot', hk: '腳仔', zh: '小腳' }
+        ]
+      },
+      {
+        id: 'clothes',
+        titleHk: '衫',
+        titleZh: '衣物',
+        icon: '👕',
+        items: [
+          { id: 'c_tshirt', en: 't-shirt', hk: 'T恤衫', zh: 'T恤' },
+          { id: 'c_dress', en: 'dress', hk: '連身裙', zh: '連衣裙' },
+          { id: 'c_pants', en: 'pants', hk: '長褲', zh: '褲子' },
+          { id: 'c_hat', en: 'hat', hk: '帽', zh: '帽子' },
+          { id: 'c_shoes', en: 'shoes', hk: '鞋', zh: '鞋子' },
+          { id: 'c_socks', en: 'socks', hk: '襪', zh: '襪子' }
+        ]
+      },
+      {
+        id: 'colors',
+        titleHk: '顏色',
+        titleZh: '顏色',
+        icon: '🎨',
+        items: [
+          { id: 'col_red', en: 'red', hk: '紅色', zh: '紅色' },
+          { id: 'col_blue', en: 'blue', hk: '藍色', zh: '藍色' },
+          { id: 'col_yellow', en: 'yellow', hk: '黃色', zh: '黃色' },
+          { id: 'col_green', en: 'green', hk: '綠色', zh: '綠色' },
+          { id: 'col_purple', en: 'purple', hk: '紫色', zh: '紫色' },
+          { id: 'col_orange', en: 'orange', hk: '橙色', zh: '橙色' }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 2. 雙語語音與音效系統（粵+Eng / 國+Eng / English）
+    // ==========================================
+    const soundCtrl = {
+      langMode: 'hk', // 'hk' | 'zh' | 'en'
+      ctx: null,
+      currentAudio: null,
+      timer: null,
+      toastTimer: null,
+      token: 0,
+      lastSpokenItem: null
+    };
+
+    function ensureAudioContext() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!soundCtrl.ctx) soundCtrl.ctx = new Ctx();
+        if (soundCtrl.ctx.state === 'suspended') {
+          soundCtrl.ctx.resume().catch(() => {});
+        }
+        return soundCtrl.ctx;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function playSoundEffect(kind = 'pop') {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        if (kind === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (kind === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.18);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(600, now);
+          osc.frequency.exponentialRampToValueAtTime(820, now + 0.07);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        }
+      } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('speechToast');
+      if (!el || !msg) return;
+      el.textContent = `🔊 ${msg}`;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(soundCtrl.toastTimer);
+      soundCtrl.toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function stopSpeech() {
+      soundCtrl.token += 1;
+      if (soundCtrl.timer) {
+        clearTimeout(soundCtrl.timer);
+        soundCtrl.timer = null;
+      }
+      if (soundCtrl.currentAudio) {
+        try {
+          soundCtrl.currentAudio.pause();
+          soundCtrl.currentAudio.src = '';
+        } catch (_) {}
+        soundCtrl.currentAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (_) {}
+      }
+    }
+
+    function playCloudTTS(text, langKind, onDone, token) {
+      if (token !== soundCtrl.token) {
+        if (onDone) onDone();
+        return;
+      }
+      const tl = langKind === 'hk' ? 'yue-HK' : langKind === 'zh' ? 'zh-CN' : 'en-US';
+      const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(text)}`;
+      try {
+        const audio = new Audio(url);
+        audio.playbackRate = langKind === 'en' ? 0.9 : 0.96;
+        soundCtrl.currentAudio = audio;
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(t);
+          if (soundCtrl.currentAudio === audio) soundCtrl.currentAudio = null;
+          if (onDone) onDone();
+        };
+        const t = setTimeout(finish, 3000);
+        audio.onended = finish;
+        audio.onerror = finish;
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') p.catch(finish);
+      } catch (_) {
+        if (onDone) onDone();
+      }
+    }
+
+    function pickLocalVoice(langKind) {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (langKind === 'hk') {
+        return voices.find(v => /zh[-_](HK|MO)|yue/i.test(v.lang)) || voices.find(v => /cantonese|hong kong/i.test(v.name)) || null;
+      }
+      if (langKind === 'zh') {
+        return voices.find(v => /zh[-_](CN|TW|SG)|cmn/i.test(v.lang)) || voices.find(v => /chinese|mandarin/i.test(v.name)) || null;
+      }
+      return voices.find(v => /^en[-_](US|GB|AU|CA)/i.test(v.lang)) || voices.find(v => /english/i.test(v.name)) || null;
+    }
+
+    function speakItemBilingual(item, prefixEn = '') {
+      if (!item) return;
+      soundCtrl.lastSpokenItem = item;
+      ensureAudioContext();
+      stopSpeech();
+      const myToken = soundCtrl.token;
+
+      const zhWord = soundCtrl.langMode === 'zh' ? item.zh : item.hk;
+      const enPhrase = prefixEn ? `${prefixEn} ${item.en}` : item.en;
+
+      const labelText = soundCtrl.langMode === 'en'
+        ? `${item.en.toUpperCase()}`
+        : `${zhWord} · ${item.en}`;
+
+      const bar = document.getElementById('translationDisplay');
+      if (bar) {
+        bar.textContent = `🗣️ ${labelText}`;
+      }
+      showToast(labelText);
+
+      const queue = [];
+      if (soundCtrl.langMode === 'hk') {
+        queue.push({ text: item.hk, kind: 'hk' });
+        queue.push({ text: enPhrase, kind: 'en' });
+      } else if (soundCtrl.langMode === 'zh') {
+        queue.push({ text: item.zh, kind: 'zh' });
+        queue.push({ text: enPhrase, kind: 'en' });
+      } else {
+        queue.push({ text: enPhrase, kind: 'en' });
+      }
+
+      let idx = 0;
+      const step = () => {
+        if (myToken !== soundCtrl.token || idx >= queue.length) return;
+        const seg = queue[idx++];
+        const localVoice = pickLocalVoice(seg.kind);
+
+        if ('speechSynthesis' in window && localVoice) {
+          try {
+            if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+            const utter = new SpeechSynthesisUtterance(seg.text);
+            utter.voice = localVoice;
+            utter.lang = localVoice.lang;
+            utter.rate = seg.kind === 'en' ? 0.88 : 0.96;
+            utter.pitch = 1.06;
+            let settled = false;
+            const done = () => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              if (myToken === soundCtrl.token && idx < queue.length) {
+                soundCtrl.timer = setTimeout(step, 260);
+              }
+            };
+            const timer = setTimeout(done, 3000);
+            utter.onend = done;
+            utter.onerror = () => {
+              clearTimeout(timer);
+              if (!settled) {
+                settled = true;
+                playCloudTTS(seg.text, seg.kind, () => {
+                  if (myToken === soundCtrl.token && idx < queue.length) {
+                    soundCtrl.timer = setTimeout(step, 260);
+                  }
+                }, myToken);
+              }
+            };
+            window.speechSynthesis.speak(utter);
+            return;
+          } catch (_) {}
+        }
+
+        playCloudTTS(seg.text, seg.kind, () => {
+          if (myToken === soundCtrl.token && idx < queue.length) {
+            soundCtrl.timer = setTimeout(step, 260);
+          }
+        }, myToken);
+      };
+
+      soundCtrl.timer = setTimeout(step, 40);
+    }
+
+    function setLangMode(mode) {
+      playSoundEffect('pop');
+      soundCtrl.langMode = mode;
+      updateLangButtons();
+      renderThemeTabs();
+      renderBoard();
+      if (soundCtrl.lastSpokenItem) {
+        speakItemBilingual(soundCtrl.lastSpokenItem);
+      }
+    }
+
+    function updateLangButtons() {
+      ['hk', 'zh', 'en'].forEach(m => {
+        const btn = document.getElementById(`btn-lang-${m}`);
+        if (!btn) return;
+        if (m === soundCtrl.langMode) {
+          btn.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold transition bg-[#f9aa33] text-white shadow-xs';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold transition text-[#6e523e] hover:bg-amber-50';
+        }
+      });
+    }
+
+    function repeatLastSpeech() {
+      playSoundEffect('pop');
+      if (soundCtrl.lastSpokenItem) {
+        speakItemBilingual(soundCtrl.lastSpokenItem);
+      } else {
+        const theme = THEMES[gameState.themeIndex];
+        if (theme && theme.items[0]) {
+          speakItemBilingual(theme.items[0]);
+        }
+      }
+    }
+
+    // ==========================================
+    // 3. 10 大主題專屬向量插畫庫（輪廓分明，轉成剪影一眼辨識！）
+    // ==========================================
+    function getIllustrationSVG(id, isShadow = false) {
+      const cls = `w-full h-full object-contain ${isShadow ? 'shadow-svg' : ''}`;
+
+      // 數字 1 - 10 專屬立體大數字卡
+      if (id.startsWith('n_')) {
+        const numStr = id.replace('n_', '');
+        const palette = {
+          '1': '#ef4444', '2': '#f97316', '3': '#eab308', '4': '#22c55e', '5': '#06b6d4',
+          '6': '#3b82f6', '7': '#8b5cf6', '8': '#ec4899', '9': '#f43f5e', '10': '#10b981'
+        };
+        const fillCol = palette[numStr] || '#f59e0b';
+        return `<svg viewBox="0 0 120 120" class="${cls}">
+          <text
+            x="60"
+            y="84"
+            text-anchor="middle"
+            font-family="Fredoka, sans-serif"
+            font-weight="900"
+            font-size="${numStr === '10' ? '66' : '78'}"
+            fill="${fillCol}"
+            stroke="#3b2618"
+            stroke-width="3"
+            stroke-linejoin="round"
+          >${numStr}</text>
+        </svg>`;
+      }
+
+      switch (id) {
+        // ---- 1. 天氣 ----
+        case 'w_sunny':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M60 16 L66 30 L78 20 L78 35 L92 31 L86 45 L102 47 L90 58 L104 66 L89 72 L98 85 L83 84 L86 99 L73 91 L68 106 L60 93 L52 106 L47 91 L34 99 L37 84 L22 85 L31 72 L16 66 L30 58 L18 47 L34 45 L28 31 L42 35 L42 20 L54 30 Z" fill="#f59e0b"/>
+            <circle cx="60" cy="61" r="24" fill="#fde047"/>
+            <circle cx="52" cy="58" r="2.5" fill="#1e293b"/><circle cx="68" cy="58" r="2.5" fill="#1e293b"/>
+            <path d="M55 65 Q60 70 65 65" stroke="#1e293b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          </svg>`;
+
+        case 'w_rainy':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M32 64 C20 64, 18 46, 32 44 C36 30, 58 28, 66 38 C78 34, 90 44, 86 56 C92 60, 88 64, 80 64 Z" fill="#60a5fa"/>
+            <path d="M40 74 L35 88 M56 74 L51 92 M72 74 L67 88" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round"/>
+          </svg>`;
+
+        case 'w_cloudy':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M28 78 C16 78, 14 58, 30 56 C35 38, 62 36, 72 48 C86 44, 100 56, 94 70 C100 75, 96 78, 86 78 Z" fill="#93c5fd"/>
+            <circle cx="48" cy="62" r="2.5" fill="#1e293b"/><circle cx="66" cy="62" r="2.5" fill="#1e293b"/>
+            <path d="M53 68 Q57 72 61 68" stroke="#1e293b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          </svg>`;
+
+        case 'w_windy':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M24 44 L82 44 C92 44, 92 32, 82 32 M20 60 L96 60 C106 60, 106 72, 96 72 M30 76 L76 76 C84 76, 84 86, 76 86" stroke="#38bdf8" stroke-width="6" fill="none" stroke-linecap="round"/>
+          </svg>`;
+
+        case 'w_snowy':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M60 20 L60 100 M20 60 L100 60 M32 32 L88 88 M88 32 L32 88" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="60" cy="60" r="10" fill="#bae6fd" stroke="#0284c7" stroke-width="3"/>
+          </svg>`;
+
+        case 'w_rainbow':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M22 82 A38 38 0 0 1 98 82" stroke="#ef4444" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M29 82 A31 31 0 0 1 91 82" stroke="#facc15" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M36 82 A24 24 0 0 1 84 82" stroke="#22c55e" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M43 82 A17 17 0 0 1 77 82" stroke="#3b82f6" stroke-width="7" fill="none" stroke-linecap="round"/>
+          </svg>`;
+
+        // ---- 2. 情緒 ----
+        case 'e_happy':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <circle cx="60" cy="60" r="38" fill="#fde047" stroke="#eab308" stroke-width="3"/>
+            <circle cx="47" cy="52" r="4" fill="#1e293b"/><circle cx="73" cy="52" r="4" fill="#1e293b"/>
+            <path d="M44 66 Q60 84 76 66 Z" fill="#ef4444"/>
+          </svg>`;
+
+        case 'e_sad':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <circle cx="60" cy="60" r="38" fill="#93c5fd" stroke="#3b82f6" stroke-width="3"/>
+            <circle cx="47" cy="52" r="3.8" fill="#1e293b"/><circle cx="73" cy="52" r="3.8" fill="#1e293b"/>
+            <path d="M44 76 Q60 62 76 76" stroke="#1e293b" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M42 60 C38 68, 46 68, 42 60 Z" fill="#0284c7"/>
+          </svg>`;
+
+        case 'e_angry':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M34 26 L44 34 L38 40 Z M86 26 L76 34 L82 40 Z" fill="#dc2626"/>
+            <circle cx="60" cy="62" r="37" fill="#f87171" stroke="#dc2626" stroke-width="3"/>
+            <path d="M40 46 L53 52 M80 46 L67 52" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="47" cy="56" r="3.5" fill="#1e293b"/><circle cx="73" cy="56" r="3.5" fill="#1e293b"/>
+            <path d="M46 76 Q60 66 74 76" stroke="#1e293b" stroke-width="4" fill="none" stroke-linecap="round"/>
+          </svg>`;
+
+        case 'e_surprised':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <circle cx="60" cy="60" r="38" fill="#fdba74" stroke="#f97316" stroke-width="3"/>
+            <circle cx="47" cy="48" r="5.5" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+            <circle cx="73" cy="48" r="5.5" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+            <ellipse cx="60" cy="72" rx="8" ry="11" fill="#7c2d12"/>
+          </svg>`;
+
+        case 'e_sleepy':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <circle cx="60" cy="62" r="36" fill="#c4b5fd" stroke="#8b5cf6" stroke-width="3"/>
+            <path d="M40 56 Q47 62 54 56 M66 56 Q73 62 80 56" stroke="#1e293b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <circle cx="60" cy="74" r="5" fill="#5b21b6"/>
+            <text x="86" y="34" font-weight="900" font-size="18" fill="#6d28d9">Z</text>
+            <text x="98" y="22" font-weight="900" font-size="14" fill="#8b5cf6">z</text>
+          </svg>`;
+
+        case 'e_shy':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <circle cx="60" cy="60" r="38" fill="#fbcfe8" stroke="#ec4899" stroke-width="3"/>
+            <path d="M42 52 Q47 46 52 52 M68 52 Q73 46 78 52" stroke="#1e293b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="40" cy="62" rx="7" ry="4.5" fill="#f43f5e" opacity="0.65"/>
+            <ellipse cx="80" cy="62" rx="7" ry="4.5" fill="#f43f5e" opacity="0.65"/>
+            <path d="M54 68 Q60 73 66 68" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </svg>`;
+
+        // ---- 4. 地方 ----
+        case 'p_park':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <rect x="53" y="64" width="14" height="34" rx="4" fill="#92400e"/>
+            <circle cx="44" cy="52" r="20" fill="#22c55e"/><circle cx="76" cy="52" r="20" fill="#16a34a"/>
+            <circle cx="60" cy="36" r="22" fill="#4ade80"/>
+            <rect x="24" y="94" width="72" height="8" rx="4" fill="#65a30d"/>
+          </svg>`;
+
+        case 'p_hospital':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <rect x="28" y="32" width="64" height="66" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+            <rect x="54" y="42" width="12" height="28" rx="2" fill="#ef4444"/>
+            <rect x="46" y="50" width="28" height="12" rx="2" fill="#ef4444"/>
+            <rect x="48" y="78" width="24" height="20" rx="3" fill="#38bdf8"/>
+          </svg>`;
+
+        case 'p_library':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <polygon points="60,22 20,46 100,46" fill="#f59e0b"/>
+            <rect x="26" y="46" width="68" height="50" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+            <rect x="34" y="52" width="10" height="44" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+            <rect x="55" y="52" width="10" height="44" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+            <rect x="76" y="52" width="10" height="44" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+          </svg>`;
+
+        case 'p_supermarket':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M22 36 L34 36 L44 74 L88 74 L96 46 L38 46" stroke="#2563eb" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="48" cy="88" r="7" fill="#1e293b"/><circle cx="82" cy="88" r="7" fill="#1e293b"/>
+          </svg>`;
+
+        case 'p_zoo':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M24 94 L24 44 C24 24, 96 24, 96 44 L96 94" stroke="#d97706" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <rect x="38" y="34" width="44" height="18" rx="6" fill="#facc15" stroke="#b45309" stroke-width="2.5"/>
+            <text x="60" y="47" text-anchor="middle" font-weight="900" font-size="13" fill="#78350f">ZOO</text>
+          </svg>`;
+
+        case 'p_beach':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M62 84 L54 44" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+            <path d="M24 48 C34 24, 74 22, 86 44 Z" fill="#f43f5e"/>
+            <ellipse cx="60" cy="90" rx="40" ry="12" fill="#fde047"/>
+          </svg>`;
+
+        // ---- 5. 季節 ----
+        case 's_spring':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <circle cx="60" cy="36" r="14" fill="#f472b6"/>
+            <circle cx="82" cy="52" r="14" fill="#f472b6"/>
+            <circle cx="74" cy="78" r="14" fill="#f472b6"/>
+            <circle cx="46" cy="78" r="14" fill="#f472b6"/>
+            <circle cx="38" cy="52" r="14" fill="#f472b6"/>
+            <circle cx="60" cy="58" r="14" fill="#facc15"/>
+          </svg>`;
+
+        case 's_summer':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <polygon points="44,58 76,58 60,102" fill="#d97706"/>
+            <circle cx="60" cy="48" r="20" fill="#fb7185"/>
+            <circle cx="60" cy="26" r="5" fill="#dc2626"/>
+          </svg>`;
+
+        case 's_autumn':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M60 22 L68 42 L88 38 L78 56 L94 68 L72 74 L64 96 L56 96 L48 74 L26 68 L42 56 L32 38 L52 42 Z" fill="#ea580c"/>
+          </svg>`;
+
+        case 's_winter':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M28 54 L60 24 L92 54 Z" fill="#ef4444"/>
+            <circle cx="60" cy="22" r="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <rect x="24" y="52" width="72" height="14" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+            <path d="M36 66 L36 86 C36 94, 84 94, 84 86 L84 66 Z" fill="#3b82f6"/>
+          </svg>`;
+
+        case 's_sunflower':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <rect x="56" y="64" width="8" height="38" rx="4" fill="#16a34a"/>
+            <circle cx="60" cy="48" r="26" fill="#facc15"/>
+            <circle cx="60" cy="48" r="14" fill="#78350f"/>
+          </svg>`;
+
+        case 's_snowman':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <circle cx="60" cy="78" r="24" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5"/>
+            <circle cx="60" cy="44" r="17" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5"/>
+            <polygon points="60,44 76,47 60,50" fill="#f97316"/>
+            <circle cx="54" cy="40" r="2.2" fill="#1e293b"/><circle cx="65" cy="40" r="2.2" fill="#1e293b"/>
+          </svg>`;
+
+        // ---- 6. 屋企生字 ----
+        case 'h_bed':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <rect x="20" y="38" width="10" height="58" rx="4" fill="#92400e"/>
+            <rect x="90" y="54" width="10" height="42" rx="4" fill="#92400e"/>
+            <rect x="26" y="64" width="68" height="22" rx="6" fill="#60a5fa"/>
+            <rect x="32" y="52" width="22" height="12" rx="5" fill="#fef08a"/>
+          </svg>`;
+
+        case 'h_sofa':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <rect x="26" y="42" width="68" height="34" rx="12" fill="#fb7185"/>
+            <rect x="18" y="56" width="14" height="28" rx="6" fill="#e11d48"/>
+            <rect x="88" y="56" width="14" height="28" rx="6" fill="#e11d48"/>
+            <rect x="26" y="70" width="68" height="16" rx="6" fill="#f43f5e"/>
+          </svg>`;
+
+        case 'h_lamp':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <polygon points="40,26 80,26 92,58 28,58" fill="#facc15"/>
+            <rect x="56" y="58" width="8" height="28" fill="#78350f"/>
+            <rect x="40" y="86" width="40" height="10" rx="5" fill="#92400e"/>
+          </svg>`;
+
+        case 'h_tv':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M44 22 L60 36 L76 22" stroke="#475569" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <rect x="22" y="36" width="76" height="52" rx="10" fill="#334155"/>
+            <rect x="30" y="44" width="60" height="36" rx="5" fill="#38bdf8"/>
+            <rect x="44" y="88" width="32" height="8" rx="4" fill="#1e293b"/>
+          </svg>`;
+
+        case 'h_cup':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M82 46 C98 46, 98 74, 82 74" stroke="#0284c7" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M34 38 L82 38 L78 88 C78 94, 38 94, 38 88 Z" fill="#38bdf8"/>
+          </svg>`;
+
+        case 'h_clock':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <circle cx="60" cy="60" r="38" fill="#f97316"/>
+            <circle cx="60" cy="60" r="30" fill="#ffffff"/>
+            <path d="M60 40 L60 60 L74 60" stroke="#1e293b" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+          </svg>`;
+
+        // ---- 7. 學校生字 ----
+        case 'sc_bag':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M46 32 C46 20, 74 20, 74 32" stroke="#1d4ed8" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <rect x="30" y="32" width="60" height="64" rx="18" fill="#3b82f6"/>
+            <rect x="38" y="62" width="44" height="24" rx="8" fill="#facc15"/>
+          </svg>`;
+
+        case 'sc_pencil':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <g transform="rotate(-35 60 60)">
+              <rect x="48" y="24" width="24" height="58" rx="3" fill="#facc15"/>
+              <rect x="48" y="20" width="24" height="10" rx="4" fill="#fb7185"/>
+              <polygon points="48,82 72,82 60,104" fill="#fde68a"/>
+              <polygon points="56,96 64,96 60,104" fill="#1e293b"/>
+            </g>
+          </svg>`;
+
+        case 'sc_book':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <rect x="30" y="24" width="60" height="72" rx="8" fill="#22c55e"/>
+            <rect x="30" y="24" width="12" height="72" rx="4" fill="#15803d"/>
+            <rect x="50" y="38" width="30" height="16" rx="4" fill="#ffffff"/>
+          </svg>`;
+
+        case 'sc_ruler':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <rect x="20" y="44" width="80" height="32" rx="6" fill="#fb923c"/>
+            <path d="M34 44 L34 56 M48 44 L48 52 M60 44 L60 56 M72 44 L72 52 M86 44 L86 56" stroke="#7c2d12" stroke-width="3" stroke-linecap="round"/>
+          </svg>`;
+
+        case 'sc_scissors':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M44 64 L78 26 M76 64 L42 26" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="42" cy="78" r="14" fill="none" stroke="#ef4444" stroke-width="7"/>
+            <circle cx="78" cy="78" r="14" fill="none" stroke="#ef4444" stroke-width="7"/>
+          </svg>`;
+
+        case 'sc_bus':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <rect x="18" y="38" width="84" height="42" rx="10" fill="#facc15"/>
+            <rect x="26" y="46" width="18" height="14" rx="3" fill="#bae6fd"/>
+            <rect x="50" y="46" width="18" height="14" rx="3" fill="#bae6fd"/>
+            <rect x="74" y="46" width="18" height="14" rx="3" fill="#bae6fd"/>
+            <circle cx="36" cy="82" r="9" fill="#1e293b"/><circle cx="84" cy="82" r="9" fill="#1e293b"/>
+          </svg>`;
+
+        // ---- 8. 身體 ----
+        case 'b_eye':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M18 60 Q60 24 102 60 Q60 96 18 60 Z" fill="#ffffff" stroke="#334155" stroke-width="4"/>
+            <circle cx="60" cy="60" r="16" fill="#3b82f6"/>
+            <circle cx="60" cy="60" r="8" fill="#1e293b"/>
+            <circle cx="55" cy="54" r="3.5" fill="#ffffff"/>
+          </svg>`;
+
+        case 'b_ear':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M48 26 C76 22, 88 46, 80 72 C74 90, 56 98, 46 88 C38 80, 46 68, 56 68" fill="#fed7aa" stroke="#ea580c" stroke-width="4" stroke-linecap="round"/>
+          </svg>`;
+
+        case 'b_nose':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M60 28 L68 68 C74 78, 66 88, 52 86 C42 84, 40 74, 48 68" fill="#fdba74" stroke="#ea580c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`;
+
+        case 'b_mouth':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M24 58 Q42 42 60 50 Q78 42 96 58 Q78 86 60 86 Q42 86 24 58 Z" fill="#f43f5e"/>
+            <path d="M32 58 Q60 66 88 58" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round"/>
+          </svg>`;
+
+        case 'b_hand':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M36 66 L36 42 C36 36, 44 36, 44 42 L44 56 L46 32 C46 26, 54 26, 54 32 L54 54 L58 28 C58 22, 66 22, 66 28 L66 54 L70 34 C70 28, 78 28, 78 34 L78 62 L88 54 C94 50, 98 58, 92 64 L76 86 C68 96, 42 96, 36 82 Z" fill="#fdba74"/>
+          </svg>`;
+
+        case 'b_foot':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M46 26 L68 26 L72 68 C84 74, 96 80, 94 90 C92 98, 42 98, 40 86 Z" fill="#fed7aa" stroke="#ea580c" stroke-width="3"/>
+          </svg>`;
+
+        // ---- 9. 衫 ----
+        case 'c_tshirt':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M42 28 L60 36 L78 28 L102 44 L92 60 L80 54 L80 94 L40 94 L40 54 L28 60 L18 44 Z" fill="#38bdf8"/>
+          </svg>`;
+
+        case 'c_dress':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M46 24 L60 32 L74 24 L82 46 L96 94 L24 94 L38 46 Z" fill="#f472b6"/>
+          </svg>`;
+
+        case 'c_pants':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M36 24 L84 24 L88 96 L66 96 L60 54 L54 96 L32 96 Z" fill="#3b82f6"/>
+          </svg>`;
+
+        case 'c_hat':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M36 66 C36 38, 84 38, 84 66 Z" fill="#facc15"/>
+            <ellipse cx="60" cy="68" rx="44" ry="12" fill="#eab308"/>
+          </svg>`;
+
+        case 'c_shoes':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M26 44 L54 44 L62 64 C82 64, 96 72, 96 84 L24 84 Z" fill="#ef4444"/>
+            <rect x="24" y="78" width="72" height="8" rx="4" fill="#ffffff"/>
+          </svg>`;
+
+        case 'c_socks':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M44 24 L68 24 L68 68 C82 72, 92 80, 88 90 C84 98, 44 96, 44 82 Z" fill="#a855f7"/>
+          </svg>`;
+
+        // ---- 10. 顏色（六種不同形狀的色塊物體，轉成剪影也容易區分） ----
+        case 'col_red':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M60 96 C60 96 22 70 22 44 C22 30 33 22 45 22 C52 22 57 26 60 31 C63 26 68 22 75 22 C87 22 98 30 98 44 C98 70 60 96 60 96 Z" fill="#ef4444"/>
+          </svg>`;
+
+        case 'col_blue':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M60 22 C60 22 90 56 90 74 C90 90 76 100 60 100 C44 100 30 90 30 74 C30 56 60 22 60 22 Z" fill="#3b82f6"/>
+          </svg>`;
+
+        case 'col_yellow':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M60 20 L71 45 L98 48 L78 66 L83 94 L60 80 L37 94 L42 66 L22 48 L49 45 Z" fill="#facc15" stroke="#eab308" stroke-width="3" stroke-linejoin="round"/>
+          </svg>`;
+
+        case 'col_green':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <path d="M30 88 C30 46, 62 24, 92 28 C94 60, 72 90, 30 88 Z" fill="#22c55e"/>
+          </svg>`;
+
+        case 'col_purple':
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <polygon points="60,20 94,60 60,100 26,60" fill="#9333ea"/>
+          </svg>`;
+
+        case 'col_orange':
+        default:
+          return `<svg viewBox="0 0 120 120" class="${cls}">
+            <circle cx="60" cy="60" r="36" fill="#f97316"/>
+          </svg>`;
+      }
+    }
+
+    // ==========================================
+    // 4. 遊戲狀態與上下 2x3 影子配對互動
+    // ==========================================
+    const gameState = {
+      themeIndex: 0,
+      stars: 0,
+      topItems: [],
+      bottomItems: [],
+      selectedTopId: null,
+      matchedIds: []
+    };
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderThemeTabs() {
+      const nav = document.getElementById('themeTabs');
+      if (!nav) return;
+
+      nav.innerHTML = THEMES.map((t, idx) => {
+        const active = idx === gameState.themeIndex;
+        const label = soundCtrl.langMode === 'zh' ? t.titleZh : t.titleHk;
+        return `
+          <button
+            type="button"
+            onclick="selectTheme(${idx})"
+            class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap flex items-center gap-1 transition shrink-0 ${
+              active
+                ? 'bg-[#f9aa33] text-white shadow-xs'
+                : 'bg-white text-[#5c4028] border border-[#e2d8c8] hover:bg-amber-50'
+            }"
+          >
+            <span>${t.icon}</span>
+            <span>${label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectTheme(index) {
+      playSoundEffect('pop');
+      gameState.themeIndex = index;
+      resetCurrentTheme(false);
+    }
+
+    function nextTheme() {
+      playSoundEffect('pop');
+      gameState.themeIndex = (gameState.themeIndex + 1) % THEMES.length;
+      resetCurrentTheme(false);
+    }
+
+    function resetCurrentTheme(withClickSound = false) {
+      if (withClickSound) playSoundEffect('pop');
+      const theme = THEMES[gameState.themeIndex];
+      if (!theme) return;
+
+      const selectedPool = theme.sampleCount
+        ? shuffleArray(theme.items).slice(0, theme.sampleCount)
+        : theme.items.slice();
+
+      gameState.topItems = selectedPool;
+      gameState.bottomItems = shuffleArray(selectedPool);
+      gameState.selectedTopId = null;
+      gameState.matchedIds = [];
+
+      const winBanner = document.getElementById('winBanner');
+      if (winBanner) winBanner.classList.add('hidden');
+
+      const badgeLeft = document.getElementById('themeBadgeLeft');
+      const themeName = soundCtrl.langMode === 'zh' ? theme.titleZh : theme.titleHk;
+      if (badgeLeft) {
+        badgeLeft.textContent = `${gameState.themeIndex + 1} / ${THEMES.length} ${themeName}`;
+      }
+
+      const bar = document.getElementById('translationDisplay');
+      if (bar) {
+        bar.textContent = '👆 點選上方彩色圖案，再點下方對應影子！';
+      }
+
+      renderThemeTabs();
+      renderBoard();
+    }
+
+    function renderBoard() {
+      const topGrid = document.getElementById('topColorGrid');
+      const bottomGrid = document.getElementById('bottomShadowGrid');
+      const progressBadge = document.getElementById('progressBadge');
+      if (!topGrid || !bottomGrid) return;
+
+      if (progressBadge) {
+        progressBadge.textContent = `${gameState.matchedIds.length} / ${gameState.topItems.length}`;
+      }
+
+      // 上半部：2x3 彩色圖案卡片
+      topGrid.innerHTML = gameState.topItems.map(item => {
+        const isMatched = gameState.matchedIds.includes(item.id);
+        const isSelected = gameState.selectedTopId === item.id;
+        const zhWord = soundCtrl.langMode === 'zh' ? item.zh : item.hk;
+
+        return `
+          <button
+            type="button"
+            data-top-id="${item.id}"
+            onclick="handleTopTap('${item.id}')"
+            class="tile-box relative aspect-square p-2 flex flex-col items-center justify-center ${
+              isMatched ? 'tile-matched' : isSelected ? 'tile-selected' : ''
+            }"
+          >
+            ${isMatched ? '<span class="absolute top-1 right-1.5 px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-black">✓</span>' : ''}
+            <div class="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center">
+              ${getIllustrationSVG(item.id, false)}
+            </div>
+            <div class="mt-0.5 text-[11px] font-black text-[#3b2a1e] leading-tight truncate max-w-full">
+              ${item.en}
+            </div>
+            ${
+              soundCtrl.langMode !== 'en'
+                ? `<div class="text-[10px] font-bold text-[#785c48] leading-tight">${zhWord}</div>`
+                : ''
+            }
+          </button>
+        `;
+      }).join('');
+
+      // 下半部：2x3 影子卡片（配對成功後顯示彩色原圖與勾號）
+      bottomGrid.innerHTML = gameState.bottomItems.map(item => {
+        const isMatched = gameState.matchedIds.includes(item.id);
+        const zhWord = soundCtrl.langMode === 'zh' ? item.zh : item.hk;
+
+        return `
+          <button
+            type="button"
+            data-bottom-id="${item.id}"
+            onclick="handleBottomTap('${item.id}', this)"
+            class="tile-box relative aspect-square p-2 flex flex-col items-center justify-center ${
+              isMatched ? 'tile-matched pop-in' : ''
+            }"
+          >
+            ${isMatched ? '<span class="absolute top-1 right-1.5 px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-black">✓</span>' : ''}
+            <div class="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center">
+              ${getIllustrationSVG(item.id, !isMatched)}
+            </div>
+            ${
+              isMatched
+                ? `<div class="mt-0.5 text-[11px] font-black text-[#047857] leading-tight truncate max-w-full">${item.en}</div>
+                   ${soundCtrl.langMode !== 'en' ? `<div class="text-[10px] font-bold text-[#059669] leading-tight">${zhWord}</div>` : ''}`
+                : `<div class="mt-1 text-[10px] font-extrabold text-slate-400">? shadow ?</div>`
+            }
+          </button>
+        `;
+      }).join('');
+
+      requestAnimationFrame(drawMatchedLines);
+    }
+
+    function drawMatchedLines() {
+      const playfield = document.getElementById('playfield');
+      const svg = document.getElementById('lineOverlay');
+      if (!playfield || !svg) return;
+
+      const baseRect = playfield.getBoundingClientRect();
+      if (baseRect.width <= 0 || baseRect.height <= 0) return;
+
+      let linesHtml = '';
+      gameState.matchedIds.forEach(id => {
+        const topEl = playfield.querySelector(`[data-top-id="${id}"]`);
+        const botEl = playfield.querySelector(`[data-bottom-id="${id}"]`);
+        if (!topEl || !botEl) return;
+
+        const r1 = topEl.getBoundingClientRect();
+        const r2 = botEl.getBoundingClientRect();
+
+        const x1 = r1.left + r1.width / 2 - baseRect.left;
+        const y1 = r1.bottom - baseRect.top - 4;
+        const x2 = r2.left + r2.width / 2 - baseRect.left;
+        const y2 = r2.top - baseRect.top + 4;
+
+        linesHtml += `
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#22c55e" stroke-width="3.5" stroke-opacity="0.55" stroke-dasharray="6 4" stroke-linecap="round"/>
+          <circle cx="${x1}" cy="${y1}" r="4.5" fill="#22c55e"/>
+          <circle cx="${x2}" cy="${y2}" r="4.5" fill="#22c55e"/>
+        `;
+      });
+
+      svg.innerHTML = linesHtml;
+    }
+
+    function handleTopTap(id) {
+      const item = gameState.topItems.find(x => x.id === id);
+      if (!item) return;
+
+      playSoundEffect('pop');
+      speakItemBilingual(item);
+
+      if (gameState.matchedIds.includes(id)) return;
+      gameState.selectedTopId = id;
+      renderBoard();
+    }
+
+    function handleBottomTap(id, btnEl) {
+      const item = gameState.bottomItems.find(x => x.id === id);
+      if (!item) return;
+
+      if (gameState.matchedIds.includes(id)) {
+        playSoundEffect('pop');
+        speakItemBilingual(item);
+        return;
+      }
+
+      // 若玩家先點下方影子，自動完成配對或提示選上方圖案；若已選上方圖案則比對是否一致
+      if (!gameState.selectedTopId) {
+        gameState.selectedTopId = id;
+        completeMatch(item);
+        return;
+      }
+
+      if (gameState.selectedTopId === id) {
+        completeMatch(item);
+      } else {
+        playSoundEffect('wrong');
+        if (btnEl) {
+          btnEl.classList.add('wiggle');
+          btnEl.style.borderColor = '#ef4444';
+          setTimeout(() => {
+            btnEl.classList.remove('wiggle');
+            btnEl.style.borderColor = '#cbd5e1';
+          }, 380);
+        }
+        showToast('再試一次！看看形狀像哪一個？');
+      }
+    }
+
+    function completeMatch(item) {
+      if (!gameState.matchedIds.includes(item.id)) {
+        gameState.matchedIds.push(item.id);
+      }
+      gameState.selectedTopId = null;
+      playSoundEffect('success');
+      speakItemBilingual(item);
+      renderBoard();
+
+      if (gameState.matchedIds.length >= gameState.topItems.length) {
+        gameState.stars += 6;
+        const starEl = document.getElementById('starCount');
+        if (starEl) starEl.textContent = String(gameState.stars);
+
+        const winBanner = document.getElementById('winBanner');
+        if (winBanner) winBanner.classList.remove('hidden');
+      }
+    }
+
+    // ==========================================
+    // 5. 初始化
+    // ==========================================
+    window.addEventListener('resize', drawMatchedLines);
+    window.addEventListener('DOMContentLoaded', () => {
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.getVoices(); } catch (_) {}
+      }
+      updateLangButtons();
+      resetCurrentTheme(false);
+    });
+  </script>
+</body>
+</html>
